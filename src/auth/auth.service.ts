@@ -4,7 +4,8 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
+
+import * as jwt from 'jsonwebtoken';
 import * as bcrypt from 'bcryptjs';
 import { PrismaService } from '../prisma/prisma.service';
 import { LoginDto } from './dto/login.dto';
@@ -14,7 +15,6 @@ import { RegisterDto } from './dto/register.dto';
 export class AuthService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly jwtService: JwtService,
   ) {}
 
   async register(dto: RegisterDto) {
@@ -66,10 +66,16 @@ export class AuthService {
     lastName: string;
     email: string;
   }) {
-    const accessToken = await this.jwtService.signAsync({
-      sub: user.id,
-      email: user.email,
-    });
+    
+   const secret = process.env.JWT_SECRET ?? 'clave-desarrollo-local';
+const accessToken = jwt.sign(
+  {
+    sub: user.id,
+    email: user.email,
+  },
+  secret,
+  { expiresIn: '1d' },
+);
 
     return {
       accessToken,

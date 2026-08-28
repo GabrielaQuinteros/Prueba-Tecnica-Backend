@@ -4,7 +4,7 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
+import * as jwt from 'jsonwebtoken';
 import { Request } from 'express';
 
 type AuthenticatedRequest = Request & {
@@ -16,9 +16,8 @@ type AuthenticatedRequest = Request & {
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
-  constructor(private readonly jwtService: JwtService) {}
-
-  async canActivate(context: ExecutionContext): Promise<boolean> {
+constructor() {}
+  canActivate(context: ExecutionContext): boolean {
     const request = context
       .switchToHttp()
       .getRequest<AuthenticatedRequest>();
@@ -31,7 +30,23 @@ export class JwtAuthGuard implements CanActivate {
     }
 
     try {
-      request.user = await this.jwtService.verifyAsync(token);
+      const secret = process.env.JWT_SECRET ?? 'clave-desarrollo-local';
+
+      const decoded = jwt.verify(token, secret);
+
+      if (
+        typeof decoded === 'string' ||
+        !decoded.sub ||
+        typeof decoded.email !== 'string'
+      ) {
+        throw new UnauthorizedException('Token inválido');
+      }
+
+      request.user = {
+        sub: String(decoded.sub),
+        email: decoded.email,
+      };
+
       return true;
     } catch {
       throw new UnauthorizedException('Token inválido o expirado');
