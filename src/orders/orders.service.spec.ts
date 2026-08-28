@@ -1,18 +1,10 @@
-import { Test, TestingModule } from '@nestjs/testing';
+import { PrismaService } from '../prisma/prisma.service';
 import { OrdersService } from './orders.service';
 
 describe('OrdersService', () => {
-  let service: OrdersService;
+  it('debería estar definido', () => {
+    const service = new OrdersService({} as PrismaService);
 
-  beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
-      providers: [OrdersService],
-    }).compile();
-
-    service = module.get<OrdersService>(OrdersService);
-  });
-
-  it('should be defined', () => {
     expect(service).toBeDefined();
   });
 });
