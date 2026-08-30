@@ -4,7 +4,7 @@ import { CreateOrderDto } from './dto/create-order.dto';
 
 @Injectable()
 export class OrdersService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) { }
 
   async create(userId: string, dto: CreateOrderDto) {
     const orderNumber = `BF-${Date.now()}-${Math.floor(Math.random() * 1000)
@@ -24,22 +24,26 @@ export class OrdersService {
   }
 
   async findMine(userId: string, from?: string, to?: string) {
-    const createdAt: { gte?: Date; lte?: Date } = {};
+    const scheduledDate: { gte?: Date; lte?: Date } = {};
 
     if (from) {
-      createdAt.gte = new Date(from);
+      scheduledDate.gte = new Date(`${from}T00:00:00.000Z`);
     }
 
     if (to) {
-      createdAt.lte = new Date(to);
+      scheduledDate.lte = new Date(`${to}T23:59:59.999Z`);
     }
 
     const orders = await this.prisma.order.findMany({
       where: {
         userId,
-        ...(Object.keys(createdAt).length > 0 ? { createdAt } : {}),
+        ...(Object.keys(scheduledDate).length > 0
+          ? { scheduledDate }
+          : {}),
       },
-      orderBy: { createdAt: 'desc' },
+      orderBy: {
+        createdAt: 'desc',
+      },
     });
 
     return orders.map((order) => ({
