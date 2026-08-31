@@ -1,4 +1,13 @@
-import { Body,Controller,Get,Post,Query,Req,UnauthorizedException,UseGuards, } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Post,
+  Query,
+  Req,
+  UnauthorizedException,
+  UseGuards,
+} from '@nestjs/common';
 import { Request } from 'express';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth/jwt-auth.guard';
 import { CreateOrderDto } from './dto/create-order.dto';
@@ -11,18 +20,13 @@ type AuthenticatedRequest = Request & {
   };
 };
 
-
-
 @Controller('orders')
 @UseGuards(JwtAuthGuard)
 export class OrdersController {
   constructor(private readonly ordersService: OrdersService) {}
 
   @Post()
-  create(
-    @Req() request: AuthenticatedRequest,
-    @Body() dto: CreateOrderDto,
-  ) {
+  create(@Req() request: AuthenticatedRequest, @Body() dto: CreateOrderDto) {
     const userId = request.user?.sub;
 
     if (!userId) {

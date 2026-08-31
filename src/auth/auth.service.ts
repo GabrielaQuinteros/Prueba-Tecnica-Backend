@@ -13,9 +13,7 @@ import { RegisterDto } from './dto/register.dto';
 
 @Injectable()
 export class AuthService {
-  constructor(
-    private readonly prisma: PrismaService,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   async register(dto: RegisterDto) {
     if (dto.password !== dto.repeatPassword) {
@@ -66,16 +64,15 @@ export class AuthService {
     lastName: string;
     email: string;
   }) {
-    
-   const secret = process.env.JWT_SECRET ?? 'clave-desarrollo-local';
-const accessToken = jwt.sign(
-  {
-    sub: user.id,
-    email: user.email,
-  },
-  secret,
-  { expiresIn: '1d' },
-);
+    const secret = process.env.JWT_SECRET ?? 'clave-desarrollo-local';
+    const accessToken = jwt.sign(
+      {
+        sub: user.id,
+        email: user.email,
+      },
+      secret,
+      { expiresIn: '1d' },
+    );
 
     return {
       accessToken,

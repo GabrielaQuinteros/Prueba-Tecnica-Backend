@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { UpdateOrderStatusDto } from './dto/update-order-status.dto';
@@ -20,9 +24,8 @@ export class OrdersService {
 
     const scheduledDate = new Date(dto.scheduledDate);
     const cashOnDelivery = dto.cashOnDelivery ?? false;
-    const shippingCost = await this.shippingCostService.getCostForDate(
-      scheduledDate,
-    );
+    const shippingCost =
+      await this.shippingCostService.getCostForDate(scheduledDate);
     const settlement = this.settlementService.calculate({
       cashOnDelivery,
       shippingCost,
@@ -62,9 +65,7 @@ export class OrdersService {
     const orders = await this.prisma.order.findMany({
       where: {
         userId,
-        ...(Object.keys(scheduledDate).length > 0
-          ? { scheduledDate }
-          : {}),
+        ...(Object.keys(scheduledDate).length > 0 ? { scheduledDate } : {}),
       },
       orderBy: {
         createdAt: 'desc',
@@ -97,10 +98,7 @@ export class OrdersService {
     };
   }
 
-  async updateFromWebhook(
-    orderNumber: string,
-    dto: UpdateOrderStatusDto,
-  ) {
+  async updateFromWebhook(orderNumber: string, dto: UpdateOrderStatusDto) {
     const order = await this.prisma.order.findUnique({
       where: {
         orderNumber,
