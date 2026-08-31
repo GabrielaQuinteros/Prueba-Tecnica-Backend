@@ -46,4 +46,15 @@ export class OrdersController {
 
     return this.ordersService.findMine(userId, from, to);
   }
+
+  @Get('settlement-summary')
+  getSettlementSummary(@Req() request: AuthenticatedRequest) {
+    const userId = request.user?.sub;
+
+    if (!userId) {
+      throw new UnauthorizedException('Usuario no autenticado');
+    }
+
+    return this.ordersService.getSettlementSummary(userId);
+  }
 }

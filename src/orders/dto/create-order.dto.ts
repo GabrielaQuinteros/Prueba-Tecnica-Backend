@@ -2,6 +2,7 @@ import { Type } from 'class-transformer';
 import {
   ArrayMinSize,
   IsArray,
+  IsBoolean,
   IsDateString,
   IsEmail,
   IsNotEmpty,
@@ -9,6 +10,7 @@ import {
   IsOptional,
   IsPositive,
   IsString,
+  ValidateIf,
   ValidateNested,
 } from 'class-validator';
 
@@ -86,6 +88,16 @@ export class CreateOrderDto {
 
   @IsDateString()
   scheduledDate!: string;
+
+  @IsOptional()
+  @IsBoolean()
+  cashOnDelivery?: boolean;
+
+  @ValidateIf((dto: CreateOrderDto) => dto.cashOnDelivery === true)
+  @Type(() => Number)
+  @IsNumber()
+  @IsPositive()
+  expectedCollectionAmount?: number;
 
   @ValidateNested()
   @Type(() => RecipientDto)
